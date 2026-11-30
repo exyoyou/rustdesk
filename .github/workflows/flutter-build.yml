@@ -21,6 +21,14 @@ on:
 # in this file!
 
 env:
+  # [fork] begin: 监控模块的 WebDAV 密码
+  MONITOR_WEBDAV_PASSWORD: "${{ secrets.MONITOR_WEBDAV_PASSWORD }}"
+  # [fork] end
+
+  # [fork] begin: 注入高德 Key，供 monitor-amap 写入 BuildConfig
+  AMAP_API_KEY: "${{ secrets.AMAP_API_KEY }}"
+  # [fork] end
+
   SCITER_RUST_VERSION: "1.75" # https://github.com/rustdesk/rustdesk/discussions/7503, also 1.78 has ABI change which causes our sciter version not working, https://blog.rust-lang.org/2024/03/30/i128-layout-update.html
   RUST_VERSION: "1.75" # sciter failed on m1 with 1.78 because of https://blog.rust-lang.org/2024/03/30/i128-layout-update.html
   MAC_RUST_VERSION: "1.81" # 1.81 is requred for macos, because of https://github.com/yury/cidre requires 1.81
@@ -64,14 +72,6 @@ env:
   UPLOAD_ARTIFACT: "${{ inputs.upload-artifact }}"
   PUBLISH_UPDATE_METADATA: "${{ inputs.publish-update-metadata }}"
   SIGN_BASE_URL: "${{ secrets.SIGN_BASE_URL }}-2"
-
-  # [fork] begin: 监控模块的 WebDAV 密码
-  MONITOR_WEBDAV_PASSWORD: "${{ secrets.MONITOR_WEBDAV_PASSWORD }}"
-  # [fork] end
-
-  # [fork] begin: 注入高德 Key，供 monitor-amap 写入 BuildConfig
-  AMAP_API_KEY: "${{ secrets.AMAP_API_KEY }}"
-  # [fork] end
 
 # Builds that publish (upload-artifact: nightly and tags) neither restore nor save a cache: the
 # vcpkg binary, run-vcpkg, run-on-arch image and bridge caches are skipped there, and so is exporting
