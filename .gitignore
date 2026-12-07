@@ -2,6 +2,9 @@
 /target
 .vscode
 .idea
+# [fork] begin: Android Gradle 根项目的构建产物
+flutter/android/build/
+# [fork] end
 .DS_Store
 .env
 libsciter-gtk.so
@@ -60,6 +63,4 @@ flutter/web/
 /third_party/libdrmtap/
 # Local git worktrees
 .worktrees/
-# [fork] begin: Android Gradle 根项目的构建产物
-flutter/android/build/
-# [fork] end
+flutter/*.sh
