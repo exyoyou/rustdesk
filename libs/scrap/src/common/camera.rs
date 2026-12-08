@@ -207,11 +207,25 @@ impl Cameras {
 #[cfg(not(any(target_os = "windows", target_os = "linux", target_os = "macos")))]
 impl Cameras {
     pub fn all_info() -> ResultType<Vec<DisplayInfo>> {
+        // [fork] begin: Android：摄像头由 Kotlin 层(Camera2)提供，转到 android/fork/camera.rs；
+        // 其它不支持的平台保持上游原行为（返回空列表）。
+        #[cfg(target_os = "android")]
+        return crate::android::fork::camera::all_info();
+        #[cfg(not(target_os = "android"))]
         return Ok(Vec::new());
+        // [fork] end
     }
 
     pub fn exists(_index: usize) -> bool {
-        false
+        // [fork] begin: Android：查询 Kotlin 层是否存在该下标的摄像头
+        // [upstream] begin
+        //   false
+        // [upstream] end
+        #[cfg(target_os = "android")]
+        return crate::android::fork::camera::exists(_index);
+        #[cfg(not(target_os = "android"))]
+        return false;
+        // [fork] end
     }
 
     pub fn get_camera_resolution(_index: usize) -> ResultType<Resolution> {
@@ -219,11 +233,24 @@ impl Cameras {
     }
 
     pub fn get_sync_cameras() -> Vec<DisplayInfo> {
-        vec![]
+        // [fork] begin: Android：返回（并刷新）摄像头列表，编码器尺寸以此为准
+        // [upstream] begin
+        //   vec![]
+        // [upstream] end
+        #[cfg(target_os = "android")]
+        return crate::android::fork::camera::get_sync_cameras();
+        #[cfg(not(target_os = "android"))]
+        return vec![];
+        // [fork] end
     }
 
     pub fn get_capturer(_current: usize) -> ResultType<Box<dyn TraitCapturer>> {
+        // [fork] begin: Android：创建摄像头采集器（会通知 Kotlin 层打开摄像头，采集器销毁时关闭）
+        #[cfg(target_os = "android")]
+        return crate::android::fork::camera::get_capturer(_current);
+        #[cfg(not(target_os = "android"))]
         bail!(CAMERA_NOT_SUPPORTED);
+        // [fork] end
     }
 }
 

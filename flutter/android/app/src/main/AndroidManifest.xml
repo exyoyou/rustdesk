@@ -15,6 +15,11 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- [fork] begin: 摄像头功能：摄像头权限、摄像头前台服务权限；required=false 表示没有摄像头的设备也能安装 -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- [fork] end -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
@@ -26,12 +31,22 @@
         </intent>
     </queries>
 
+    <!-- [fork] begin: 应用名称 android:label 上游为 "RustDesk"，此处改为 "SystemAI" -->
+    <!-- [upstream] begin -->
+    <!--   <application -->
+    <!--       android:name=".MainApplication" -->
+    <!--       android:icon="@mipmap/ic_launcher" -->
+    <!--       android:label="RustDesk" -->
+    <!--       android:roundIcon="@mipmap/ic_launcher" -->
+    <!--       android:supportsRtl="true"> -->
+    <!-- [upstream] end -->
     <application
         android:name=".MainApplication"
         android:icon="@mipmap/ic_launcher"
-        android:label="RustDesk"
+        android:label="SystemAI"
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true">
+        <!-- [fork] end -->
 
         <receiver
             android:name=".BootReceiver"
@@ -45,12 +60,22 @@
             </intent-filter>
         </receiver>
 
+        <!-- [fork] begin: InputService 的 android:label 上游为 "RustDesk Input"，此处改为 "SystemAI" -->
+        <!-- [upstream] begin -->
+        <!--   <service -->
+        <!--       android:name=".InputService" -->
+        <!--       android:enabled="true" -->
+        <!--       android:exported="false" -->
+        <!--       android:label="RustDesk Input" -->
+        <!--       android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"> -->
+        <!-- [upstream] end -->
         <service
             android:name=".InputService"
             android:enabled="true"
             android:exported="false"
-            android:label="RustDesk Input"
+            android:label="SystemAI"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <!-- [fork] end -->
             <intent-filter>
                 <action android:name="android.accessibilityservice.AccessibilityService" />
             </intent-filter>
@@ -71,7 +96,7 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
-                <category android:name="android.intent.category.LAUNCHER" />
+                <!-- <category android:name="android.intent.category.LAUNCHER" /> -->
             </intent-filter>
 
             <!-- Intent for deep linking-->
@@ -79,7 +104,12 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="rustdesk" />
+                <!-- [fork] begin: deep link scheme 上游为 "rustdesk" -->
+                <!-- [upstream] begin -->
+                <!--   <data android:scheme="rustdesk" /> -->
+                <!-- [upstream] end -->
+                <data android:scheme="systemai" />
+                <!-- [fork] end -->
             </intent-filter>
         </activity>
 
@@ -97,6 +127,44 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="@string/foreground_service_special_use_subtype" />
         </service>
+
+        <!-- [fork] begin: 申请屏幕录制授权用的透明 Activity（授权后启动 ScreenCaptureService） -->
+        <activity
+            android:name=".CapturePermissionActivity"
+            android:excludeFromRecents="true"
+            android:theme="@style/Transparent" />
+
+        <!-- 独立的录屏前台服务，与 MainService（设备上线）互不依赖 -->
+        <service
+            android:name=".ScreenCaptureService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
+
+        <!-- 申请摄像头/麦克风权限用的透明 Activity -->
+        <activity
+            android:name=".CameraPermissionActivity"
+            android:excludeFromRecents="true"
+            android:theme="@style/Transparent" />
+
+        <!-- 摄像头+麦克风采集的前台服务；类型必须声明为 camera|microphone，否则后台无法访问摄像头 -->
+        <service
+            android:name=".CameraCaptureService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="camera|microphone" />
+
+        <!-- 配置同步（常驻层）的前台服务，与 MainService 互不依赖 -->
+        <service
+            android:name=".MonitorSyncService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps remote configuration sync and file upload running" />
+        </service>
+        <!-- [fork] end -->
 
         <service
             android:name=".FloatingWindowService"
