@@ -6,6 +6,9 @@ import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/main.dart';
 import 'package:flutter_hbb/mobile/pages/settings_page.dart';
 import 'package:flutter_hbb/models/chat_model.dart';
+// [fork] begin: 录屏/摄像头状态模型
+import 'package:flutter_hbb/fork/models/capture_model.dart';
+// [fork] end
 import 'package:flutter_hbb/models/platform_model.dart';
 import 'package:get/get.dart';
 import 'package:window_manager/window_manager.dart';
@@ -452,11 +455,29 @@ class ServerModel with ChangeNotifier {
     }
   }
 
+  // [fork] begin: 只启动服务（设备上线），不启动屏幕录制；录屏由 CapturePanel 单独控制。
+  Future<void> startServiceOnly() async {
+    _isStart = true;
+    notifyListeners();
+    parent.target?.ffiModel.updateEventListener(parent.target!.sessionId, "");
+    // 通知原生侧启动 MainService（ACT_START_SERVICE_ONLY），然后启动 Rust 服务
+    await gCaptureModel.startService();
+    await bind.mainStartService();
+    updateClientState();
+    if (isAndroid) {
+      androidUpdatekeepScreenOn();
+    }
+  }
+  // [fork] end
+
   /// Stop the screen sharing service.
   Future<void> stopService() async {
     _isStart = false;
     closeAll();
     await parent.target?.invokeMethod("stop_service");
+    // [fork] begin: 同步关闭独立的服务通道（ScreenCaptureService 由用户在面板里单独关闭）
+    await gCaptureModel.stopService();
+    // [fork] end
     await bind.mainStopService();
     notifyListeners();
     // for androidUpdatekeepScreenOn only
